@@ -92,9 +92,9 @@ func (p *Plugin) ChannelHasBeenCreated(_ *plugin.Context, channel *model.Channel
 
 	creatorUsername := ""
 	if channel.CreatorId != "" {
-		creator, appErr := p.API.GetUser(channel.CreatorId)
-		if appErr != nil {
-			p.API.LogError(fmt.Sprintf("failed to get channel creator %s: %s", channel.CreatorId, appErr.Error()))
+		creator, creatorErr := p.API.GetUser(channel.CreatorId)
+		if creatorErr != nil {
+			p.API.LogError(fmt.Sprintf("failed to get channel creator %s: %s", channel.CreatorId, creatorErr.Error()))
 			return
 		}
 		creatorUsername = creator.Username
