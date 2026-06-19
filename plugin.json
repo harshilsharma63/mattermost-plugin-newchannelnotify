@@ -1,0 +1,83 @@
+{
+    "id": "mattermost-plugin-newchannelnotify",
+    "name": "New Channel Notify",
+    "description": "Posts an alert into a designated channel whenever a new channel is created.",
+    "homepage_url": "https://github.com/mattermost/mattermost-plugin-newchannelnotify",
+    "support_url": "https://github.com/mattermost/mattermost-plugin-newchannelnotify/issues",
+    "icon_path": "assets/starter-template-icon.svg",
+    "version": "0.1.0",
+    "min_server_version": "6.2.1",
+    "server": {
+        "executables": {
+            "linux-amd64": "server/dist/plugin-linux-amd64",
+            "linux-arm64": "server/dist/plugin-linux-arm64",
+            "darwin-amd64": "server/dist/plugin-darwin-amd64",
+            "darwin-arm64": "server/dist/plugin-darwin-arm64",
+            "windows-amd64": "server/dist/plugin-windows-amd64.exe"
+        }
+    },
+    "settings_schema": {
+        "header": "",
+        "footer": "",
+        "settings": [
+            {
+                "key": "BotUserName",
+                "display_name": "Bot Name",
+                "type": "text",
+                "help_text": "Must be lowercase. The bot user which is used to post the messages - non existing bots will be created automatically.",
+                "placeholder": "newchannelbot",
+                "default": "newchannelbot"
+            },
+            {
+                "key": "ChannelToPost",
+                "display_name": "Channel to Post",
+                "type": "text",
+                "help_text": "The name (URL handle) of the channel where the bot will post. Resolved within the team the new channel belongs to, so each watched team needs a channel with this name.",
+                "placeholder": "town-square",
+                "default": "town-square"
+            },
+            {
+                "key": "MessageTemplate",
+                "display_name": "Bot Message Template",
+                "type": "longtext",
+                "help_text": "Set the message template for the announcement. {channel::nameAsLink} -> display the channel name with link. {channel::name} -> display the channel name. {channel::creator} -> display the channel creator's name with mention. {channel::purpose} -> display the purpose of the channel.",
+                "placeholder": "Hello there :wave:. You might want to check out the new channel {channel::nameAsLink} created by {channel::creator}. {channel::name}'s purpose is '{channel::purpose}'"
+            },
+            {
+                "key": "IncludePrivateChannels",
+                "display_name": "Include private channels",
+                "type": "bool",
+                "help_text": "Trigger the bot for new private channels too.",
+                "default": false
+            },
+            {
+                "key": "Mention",
+                "display_name": "Mention",
+                "type": "dropdown",
+                "help_text": "Who gets mentioned in the announcement.",
+                "default": "None",
+                "options": [
+                    {
+                        "display_name": "None",
+                        "value": "None"
+                    },
+                    {
+                        "display_name": "@channel",
+                        "value": "@channel"
+                    },
+                    {
+                        "display_name": "@here",
+                        "value": "@here"
+                    }
+                ]
+            },
+            {
+                "key": "TeamsToWatch",
+                "display_name": "Teams",
+                "type": "text",
+                "help_text": "Specify which teams should be monitored. Empty => all teams. Multiple teams can be specified separated by semicolon (;).",
+                "default": ""
+            }
+        ]
+    }
+}
