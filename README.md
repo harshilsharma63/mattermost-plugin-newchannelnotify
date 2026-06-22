@@ -34,7 +34,8 @@ The bot user is created automatically on activation — you do not need to creat
 
 | Placeholder | Renders as |
 | --- | --- |
-| `{channel::name}` | The channel name |
+| `{channel::name}` | The channel name (URL handle) |
+| `{channel::displayName}` | The channel display name |
 | `{channel::nameAsLink}` | The channel name as a link (`~name`) |
 | `{channel::creator}` | The creator's name as a mention (`@username`) |
 | `{channel::purpose}` | The channel purpose, bolded if present |
@@ -42,7 +43,7 @@ The bot user is created automatically on activation — you do not need to creat
 Default template:
 
 ```
-Hello there :wave:. You might want to check out the new channel {channel::nameAsLink} created by {channel::creator}. {channel::name}'s purpose is '{channel::purpose}'
+Hello there :wave:. You might want to check out the new channel {channel::nameAsLink} created by {channel::creator}. {channel::displayName}'s purpose is '{channel::purpose}'
 ```
 
 ## Development

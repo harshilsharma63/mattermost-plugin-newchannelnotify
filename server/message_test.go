@@ -8,23 +8,31 @@ import (
 
 func TestConvertMessage(t *testing.T) {
 	for name, tc := range map[string]struct {
-		template string
-		creator  string
-		channel  string
-		purpose  string
-		expected string
+		template    string
+		creator     string
+		channel     string
+		displayName string
+		purpose     string
+		expected    string
 	}{
 		"all placeholders": {
-			template: "{channel::nameAsLink} by {channel::creator} ({channel::name}): {channel::purpose}",
-			creator:  "alice",
-			channel:  "town-square",
-			purpose:  "chatter",
-			expected: "~town-square by @alice (town-square): *chatter*",
+			template:    "{channel::nameAsLink} by {channel::creator} ({channel::name} / {channel::displayName}): {channel::purpose}",
+			creator:     "alice",
+			channel:     "town-square",
+			displayName: "Town Square",
+			purpose:     "chatter",
+			expected:    "~town-square by @alice (town-square / Town Square): *chatter*",
 		},
 		"nameAsLink not clobbered by name": {
 			template: "{channel::nameAsLink} and {channel::name}",
 			channel:  "foo",
 			expected: "~foo and foo",
+		},
+		"displayName renders display name": {
+			template:    "{channel::displayName}",
+			channel:     "town-square",
+			displayName: "Town Square",
+			expected:    "Town Square",
 		},
 		"empty purpose renders empty": {
 			template: "purpose='{channel::purpose}'",
@@ -37,11 +45,12 @@ func TestConvertMessage(t *testing.T) {
 			expected: "by ",
 		},
 		"blank template falls back to default": {
-			template: "",
-			creator:  "bob",
-			channel:  "dev",
-			purpose:  "coding",
-			expected: "Hello there :wave:. You might want to check out the new channel ~dev created by @bob. dev's purpose is '*coding*'",
+			template:    "",
+			creator:     "bob",
+			channel:     "dev",
+			displayName: "Development",
+			purpose:     "coding",
+			expected:    "Hello there :wave:. You might want to check out the new channel ~dev created by @bob. Development's purpose is '*coding*'",
 		},
 		"no placeholders left untouched": {
 			template: "static text",
@@ -49,7 +58,7 @@ func TestConvertMessage(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			actual := ConvertMessage(tc.template, tc.creator, tc.channel, tc.purpose)
+			actual := ConvertMessage(tc.template, tc.creator, tc.channel, tc.displayName, tc.purpose)
 			assert.Equal(t, tc.expected, actual)
 		})
 	}

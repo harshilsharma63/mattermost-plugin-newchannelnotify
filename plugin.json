@@ -40,8 +40,8 @@
                 "key": "MessageTemplate",
                 "display_name": "Bot Message Template",
                 "type": "longtext",
-                "help_text": "Set the message template for the announcement. {channel::nameAsLink} -> display the channel name with link. {channel::name} -> display the channel name. {channel::creator} -> display the channel creator's name with mention. {channel::purpose} -> display the purpose of the channel.",
-                "placeholder": "Hello there :wave:. You might want to check out the new channel {channel::nameAsLink} created by {channel::creator}. {channel::name}'s purpose is '{channel::purpose}'"
+                "help_text": "Set the message template for the announcement. {channel::nameAsLink} -> display the channel name with link. {channel::name} -> display the channel name (URL handle). {channel::displayName} -> display the channel display name. {channel::creator} -> display the channel creator's name with mention. {channel::purpose} -> display the purpose of the channel.",
+                "placeholder": "Hello there :wave:. You might want to check out the new channel {channel::nameAsLink} created by {channel::creator}. {channel::displayName}'s purpose is '{channel::purpose}'"
             },
             {
                 "key": "IncludePrivateChannels",

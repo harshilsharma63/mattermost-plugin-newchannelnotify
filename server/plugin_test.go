@@ -41,12 +41,13 @@ func defaultConfig() *configuration {
 
 func newChannel(channelType model.ChannelType) *model.Channel {
 	return &model.Channel{
-		Id:        "new-channel-id",
-		TeamId:    testTeamID,
-		Name:      "cool-channel",
-		Type:      channelType,
-		CreatorId: testCreatorID,
-		Purpose:   "be cool",
+		Id:          "new-channel-id",
+		TeamId:      testTeamID,
+		Name:        "cool-channel",
+		DisplayName: "Cool Channel",
+		Type:        channelType,
+		CreatorId:   testCreatorID,
+		Purpose:     "be cool",
 	}
 }
 
@@ -77,6 +78,7 @@ func TestChannelHasBeenCreated(t *testing.T) {
 		assert.Equal(t, testTargetID, post.ChannelId)
 		assert.Equal(t, testBotID, post.UserId)
 		assert.Contains(t, post.Message, "~cool-channel")
+		assert.Contains(t, post.Message, "Cool Channel")
 		assert.Contains(t, post.Message, "@alice")
 		assert.Contains(t, post.Message, "*be cool*")
 	})

@@ -100,7 +100,7 @@ func (p *Plugin) ChannelHasBeenCreated(_ *plugin.Context, channel *model.Channel
 		creatorUsername = creator.Username
 	}
 
-	message := ConvertMessage(config.MessageTemplate, creatorUsername, channel.Name, channel.Purpose)
+	message := ConvertMessage(config.MessageTemplate, creatorUsername, channel.Name, channel.DisplayName, channel.Purpose)
 	message = prependMention(config.Mention, message)
 
 	post, appErr := p.API.CreatePost(&model.Post{
