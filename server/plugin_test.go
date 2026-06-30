@@ -189,4 +189,67 @@ func TestChannelHasBeenCreated(t *testing.T) {
 		api.AssertNotCalled(t, "GetUser")
 		api.AssertNumberOfCalls(t, "CreatePost", 1)
 	})
+
+	t.Run("skipped without panic when GetUser fails", func(t *testing.T) {
+		api := baseAPI()
+		api.On("GetChannelByName", testTeamID, "town-square", false).Return(&model.Channel{Id: testTargetID}, nil)
+		api.On("GetUser", testCreatorID).Return(nil, &model.AppError{Message: "no user"})
+
+		p := newTestPlugin(api, defaultConfig())
+		p.ChannelHasBeenCreated(nil, newChannel(model.ChannelTypeOpen))
+
+		api.AssertNotCalled(t, "CreatePost")
+	})
+
+	t.Run("does not panic when CreatePost fails", func(t *testing.T) {
+		api := baseAPI()
+		api.On("GetChannelByName", testTeamID, "town-square", false).Return(&model.Channel{Id: testTargetID}, nil)
+		api.On("GetUser", testCreatorID).Return(&model.User{Username: "alice"}, nil)
+		api.On("CreatePost", mock.AnythingOfType("*model.Post")).Return(nil, &model.AppError{Message: "post failed"})
+
+		p := newTestPlugin(api, defaultConfig())
+		assert.NotPanics(t, func() {
+			p.ChannelHasBeenCreated(nil, newChannel(model.ChannelTypeOpen))
+		})
+		api.AssertNumberOfCalls(t, "CreatePost", 1)
+	})
+
+	t.Run("falls back to default channel when ChannelToPost is blank", func(t *testing.T) {
+		api := baseAPI()
+		expectFullPost(api)
+		config := defaultConfig()
+		config.ChannelToPost = ""
+
+		p := newTestPlugin(api, config)
+		p.ChannelHasBeenCreated(nil, newChannel(model.ChannelTypeOpen))
+
+		api.AssertCalled(t, "GetChannelByName", testTeamID, defaultChannelToPost, false)
+		api.AssertNumberOfCalls(t, "CreatePost", 1)
+	})
+
+	t.Run("renders a custom message template", func(t *testing.T) {
+		api := baseAPI()
+		captured := expectFullPost(api)
+		config := defaultConfig()
+		config.MessageTemplate = "New: {channel::name} by {channel::creator}"
+
+		p := newTestPlugin(api, config)
+		p.ChannelHasBeenCreated(nil, newChannel(model.ChannelTypeOpen))
+
+		post := *captured
+		assert.Equal(t, "New: cool-channel by @alice", post.Message)
+	})
+
+	t.Run("posts to all teams when watch list is empty", func(t *testing.T) {
+		api := baseAPI()
+		expectFullPost(api)
+		config := defaultConfig()
+		config.TeamsToWatch = ""
+
+		p := newTestPlugin(api, config)
+		p.ChannelHasBeenCreated(nil, newChannel(model.ChannelTypeOpen))
+
+		api.AssertNotCalled(t, "GetTeam")
+		api.AssertNumberOfCalls(t, "CreatePost", 1)
+	})
 }
