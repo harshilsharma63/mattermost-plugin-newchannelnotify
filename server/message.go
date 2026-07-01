@@ -3,7 +3,7 @@ package main
 import "strings"
 
 // defaultMessageTemplate is used when the MessageTemplate setting is left blank.
-const defaultMessageTemplate = "Hello there :wave:. You might want to check out the new channel {channel::nameAsLink} created by {channel::creator}."
+const defaultMessageTemplate = "Hello there :wave:. You might want to check out the new channel {channel::nameAsLink} created by {channel::creator}. {channel::displayName}'s purpose is '{channel::purpose}'"
 
 // ConvertMessage renders the message template, substituting the supported placeholders:
 //
