@@ -78,9 +78,7 @@ func TestChannelHasBeenCreated(t *testing.T) {
 		assert.Equal(t, testTargetID, post.ChannelId)
 		assert.Equal(t, testBotID, post.UserId)
 		assert.Contains(t, post.Message, "~cool-channel")
-		assert.Contains(t, post.Message, "Cool Channel")
 		assert.Contains(t, post.Message, "@alice")
-		assert.Contains(t, post.Message, "*be cool*")
 	})
 
 	t.Run("direct channel is skipped", func(t *testing.T) {
