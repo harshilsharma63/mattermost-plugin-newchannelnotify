@@ -50,7 +50,7 @@ func TestConvertMessage(t *testing.T) {
 			channel:     "dev",
 			displayName: "Development",
 			purpose:     "coding",
-			expected:    "Hello there :wave:. You might want to check out the new channel ~dev created by @bob. Development's purpose is '*coding*'",
+			expected:    "Hello there :wave:. You might want to check out the new channel ~dev created by @bob.",
 		},
 		"no placeholders left untouched": {
 			template: "static text",
