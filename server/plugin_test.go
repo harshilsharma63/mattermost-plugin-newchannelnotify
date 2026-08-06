@@ -238,6 +238,24 @@ func TestChannelHasBeenCreated(t *testing.T) {
 		assert.Equal(t, "New: cool-channel by @alice", post.Message)
 	})
 
+	t.Run("neutralizes markdown from the channel display name and purpose", func(t *testing.T) {
+		api := baseAPI()
+		captured := expectFullPost(api)
+		config := defaultConfig()
+		config.MessageTemplate = "{channel::displayName}: {channel::purpose}"
+
+		channel := newChannel(model.ChannelTypeOpen)
+		channel.DisplayName = "# Fake *Heading*"
+		channel.Purpose = "[HR portal](http://evil.example)\n@channel and more"
+
+		p := newTestPlugin(api, config)
+		p.ChannelHasBeenCreated(nil, channel)
+
+		api.AssertNumberOfCalls(t, "CreatePost", 1)
+		post := *captured
+		assert.Equal(t, "`# Fake *Heading*`: *`[HR portal](http://evil.example) @channel and more`*", post.Message)
+	})
+
 	t.Run("posts to all teams when watch list is empty", func(t *testing.T) {
 		api := baseAPI()
 		expectFullPost(api)
