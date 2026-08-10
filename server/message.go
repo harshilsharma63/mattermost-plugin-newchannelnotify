@@ -1,9 +1,34 @@
 package main
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/mattermost/mattermost/server/public/model"
+)
 
 // defaultMessageTemplate is used when the MessageTemplate setting is left blank.
 const defaultMessageTemplate = "Hello there :wave:. You might want to check out the new channel {channel::nameAsLink} created by {channel::creator}."
+
+func asCodeSpan(s string) string {
+	var b strings.Builder
+
+	for _, r := range model.SanitizeUnicode(s) {
+		if r < ' ' || r == 0x7F {
+			r = ' '
+		}
+
+		if r != '`' {
+			b.WriteRune(r)
+		}
+	}
+
+	text := strings.Join(strings.Fields(b.String()), " ")
+	if text == "" {
+		return ""
+	}
+
+	return "`" + text + "`"
+}
 
 // ConvertMessage renders the message template, substituting the supported placeholders:
 //
@@ -24,7 +49,7 @@ func ConvertMessage(messageTemplate, channelCreator, channelName, channelDisplay
 		creatorMention = "@" + channelCreator
 	}
 
-	purpose := channelPurpose
+	purpose := asCodeSpan(channelPurpose)
 	if purpose != "" {
 		purpose = "*" + purpose + "*"
 	}
@@ -33,7 +58,7 @@ func ConvertMessage(messageTemplate, channelCreator, channelName, channelDisplay
 	// placeholder is matched first and not clobbered by the shorter one.
 	replacer := strings.NewReplacer(
 		"{channel::nameAsLink}", "~"+channelName,
-		"{channel::displayName}", channelDisplayName,
+		"{channel::displayName}", asCodeSpan(channelDisplayName),
 		"{channel::creator}", creatorMention,
 		"{channel::name}", channelName,
 		"{channel::purpose}", purpose,
